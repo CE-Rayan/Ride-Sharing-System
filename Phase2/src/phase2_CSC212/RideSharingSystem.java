@@ -212,40 +212,68 @@ public class RideSharingSystem implements IRideSharingSystem {
 	// ================================================================
 
 	@Override
+	// Returns false if a rider with the same ID already exists.
 	public boolean addRider(IRider rider) {
-		if (rider == null)
+		if (rider == null) {
 			return false;
-		if (ridersById.findKey(rider.getId()))
+		}
+		if (ridersById.findKey(rider.getId())) {
 			return false;
-
+		}
 		ridersById.insert(rider.getId(), rider);
-		addToMultiIndex(ridersByName, rider.getName(), rider.getId(), rider);
-		addToMultiIndex(ridersByHomeCity, rider.getHomeCity(), rider.getId(), rider);
+
+		if (rider.getName() != null) {
+			if (!ridersByName.findKey(rider.getName())) {
+				BST<Integer, IRider> in = new BST<Integer, IRider>();
+				in.insert(rider.getId(), rider);
+				ridersByName.insert(rider.getName(), in);
+			} else {
+				ridersByName.retrieve().insert(rider.getId(), rider);
+			}
+		}
+		if (rider.getHomeCity() != null) {
+			if (!ridersByHomeCity.findKey(rider.getHomeCity())) {
+				BST<Integer, IRider> in = new BST<Integer, IRider>();
+				in.insert(rider.getId(), rider);
+				ridersByHomeCity.insert(rider.getHomeCity(), in);
+			} else {
+				ridersByHomeCity.retrieve().insert(rider.getId(), rider);
+			}
+		}
 		return true;
 	}
 
-	@Override
+	// Returns null if not found.
 	public IRider searchRiderById(int riderId) {
-		if (ridersById.findKey(riderId))
+		if (ridersById.findKey(riderId)) {
 			return ridersById.retrieve();
+		}
 		return null;
 	}
 
-	@Override
+	// Riders whose full name exactly matches, sorted by ID.
 	public LinkedList<IRider> searchRidersByName(String fullName) {
-		if (fullName == null || !ridersByName.findKey(fullName))
+		if (fullName == null) {
 			return new LinkedList<IRider>();
-		return ridersByName.retrieve().inOrder();
+		}
+		if (ridersByName.findKey(fullName)) {
+			return ridersByName.retrieve().inOrder();
+		}
+		return new LinkedList<IRider>();
 	}
 
-	@Override
+	// Riders from the home city, sorted by ID.
 	public LinkedList<IRider> searchRidersByHomeCity(String homeCity) {
-		if (homeCity == null || !ridersByHomeCity.findKey(homeCity))
+		if (homeCity == null) {
 			return new LinkedList<IRider>();
-		return ridersByHomeCity.retrieve().inOrder();
+		}
+		if (ridersByHomeCity.findKey(homeCity)) {
+			return ridersByHomeCity.retrieve().inOrder();
+		}
+		return new LinkedList<IRider>();
 	}
 
-	@Override
+	// All riders, sorted by ID.
 	public LinkedList<IRider> getAllRiders() {
 		return ridersById.inOrder();
 	}
@@ -261,15 +289,17 @@ public class RideSharingSystem implements IRideSharingSystem {
 			rides.findFirst();
 			while (true) {
 				IRide ride = rides.retrieve();
+
 				if (ride instanceof ISharedRide) {
 					ISharedRide shared = (ISharedRide) ride;
 					shared.removeParticipantById(riderId);
 					rider.getSchedule().removeKey(shared.getTimeSlot());
 					if (shared.isEmpty())
-						deleteRide(shared);
+						cancelRide(shared.getRideId());
 				} else {
-					deleteRide(ride);
+					cancelRide(ride.getRideId());
 				}
+
 				if (rides.last())
 					break;
 				rides.findNext();
@@ -277,9 +307,19 @@ public class RideSharingSystem implements IRideSharingSystem {
 		}
 
 		ridersById.removeKey(riderId);
-		removeFromMultiIndex(ridersByName, rider.getName(), riderId);
-		removeFromMultiIndex(ridersByHomeCity, rider.getHomeCity(), riderId);
+		removeFromIndex(ridersByName, rider.getName(), riderId);
+		removeFromIndex(ridersByHomeCity, rider.getHomeCity(), riderId);
 		return true;
+	}
+
+	private static <K extends Comparable<K>, T> void removeFromIndex(
+			IBST<K, IBST<Integer, T>> index, K key, int id) {
+		if (key != null && index.findKey(key)) {
+			IBST<Integer, T> inner = index.retrieve();
+			inner.removeKey(id);
+			if (inner.empty())
+				index.removeKey(key);
+		}
 	}
 
 	// ================================================================
