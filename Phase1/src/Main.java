@@ -109,7 +109,7 @@ public class Main {
 	    String city = readLine("Home city: ");
 
 	    try {
-	        IRider rider = new Rider(id, name, phonenumber, email , city);
+	        IRider rider = new Rider(id, name, email , phonenumber , city);
 	        if (system.addRider(rider))
 	            System.out.println("Rider added ");
 	        else
