@@ -25,7 +25,7 @@ A ride-sharing system that stores riders, drivers, and rides and supports adding
 | Time | **DateTime** | **DateTime** · **TimeSlot** |
 | Other | **VehicleType** (enum) | **VehicleType** (enum) |
 | Core | **RideSharingSystem** (rules and coordination) | **RideSharingSystem** (indexes, rules, coordination) |
-| Entry point | **Main** (menu and CSV loading) | **Main** |
+| Entry point | **Main** (menu and CSV loading) | **Main** (menu and CSV loading) |
 
 ### Phase 2: The Nine BST Indexes
 
