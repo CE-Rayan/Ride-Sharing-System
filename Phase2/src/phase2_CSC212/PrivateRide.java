@@ -1,0 +1,29 @@
+package phase2_CSC212;
+/**
+ * A private ride with exactly one rider.
+ */
+public class PrivateRide extends Ride implements IPrivateRide {
+
+	private final IRider rider;
+
+	public PrivateRide(int rideId, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot,
+			IRider rider, IDriver driver) {
+		super(rideId, pickupLocation, dropoffLocation, timeSlot, driver);
+		this.rider = rider;
+	}
+
+	@Override
+	public IRider getRider() {
+		return rider;
+	}
+
+	@Override
+	public boolean hasRider(int riderId) {
+		return rider.getId() == riderId;
+	}
+
+	@Override
+	public String toString() {
+		return "[PRIVATE] " + super.toString() + " | Rider: " + rider.getName();
+	}
+}
